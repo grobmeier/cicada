@@ -15,20 +15,10 @@
  *  language governing permissions and limitations under the License.
  */
 -->
-<phpunit bootstrap="tests/bootstrap.php" colors="true">
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheDirectory="target/phpunit">
     <testsuites>
-        <testsuite name="Skeletor Tests">
+        <testsuite name="Cicada">
             <directory>tests</directory>
         </testsuite>
     </testsuites>
-
-    <logging>
-        <log type="coverage-html" target="target/coverage" charset="UTF-8" />
-    </logging>
-
-    <filter>
-        <whitelist>
-            <directory suffix=".php">src</directory>
-        </whitelist>
-    </filter>
 </phpunit>

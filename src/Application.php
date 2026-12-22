@@ -31,6 +31,8 @@ class Application extends \Pimple\Container implements HttpKernelInterface
     use RequestProcessorTrait;
     use FinishTrait;
 
+    public const MASTER_REQUEST = self::MAIN_REQUEST;
+
     public function __construct()
     {
         parent::__construct();
@@ -202,7 +204,7 @@ class Application extends \Pimple\Container implements HttpKernelInterface
      *
      * @param Request $request A Request instance
      * @param int     $type    The type of the request
-     *                         (one of HttpKernelInterface::MASTER_REQUEST or HttpKernelInterface::SUB_REQUEST)
+     *                         (one of HttpKernelInterface::MAIN_REQUEST or HttpKernelInterface::SUB_REQUEST)
      * @param bool    $catch   Whether to catch exceptions or not
      *
      * @return Symfony\Component\HttpFoundation\Response A Response instance
@@ -211,7 +213,7 @@ class Application extends \Pimple\Container implements HttpKernelInterface
      *
      * @api
      */
-    public function handle(Request $request, $type = self::MASTER_REQUEST, $catch = true)
+    public function handle(Request $request, $type = self::MAIN_REQUEST, $catch = true): Response
     {
         $callable = [$this['router'], 'route'];
 

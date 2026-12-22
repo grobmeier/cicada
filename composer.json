@@ -3,7 +3,7 @@
     "type": "library",
     "description": "Tiny PHP framework for quickly creating webapps, inspired by Rubys Sinatra",
     "keywords": ["framework"],
-    "homepage": "https://github.com/cicada/cicada",
+    "homepage": "https://github.com/grobmeier/cicada",
     "license": "Apache-2.0",
     "authors": [
         {
@@ -18,20 +18,18 @@
         }
     ],
     "support": {
-        "issues": "https://github.com/cicada/cicada/issues",
-        "source": "https://github.com/cicada/cicada"
+        "issues": "https://github.com/grobmeier/cicada/issues",
+        "source": "https://github.com/grobmeier/cicada"
     },
     "require": {
-        "php": ">=5.4.0",
-        "evenement/evenement": "~2.0.0",
-        "symfony/http-kernel": "~2.6.0",
-        "symfony/http-foundation": "~2.6.0",
-        "pimple/pimple": "~3.0.0"
+        "php": "^8.4",
+        "evenement/evenement": "^3.0",
+        "pimple/pimple": "^3.5",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4"
     },
     "require-dev": {
-        "phpunit/phpunit": "4.*",
-        "satooshi/php-coveralls": "*",
-        "mockery/mockery": "~0.9.3"
+        "phpunit/phpunit": "^13.0"
     },
     "autoload": {
         "psr-4": {

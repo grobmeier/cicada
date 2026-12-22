@@ -18,9 +18,9 @@ namespace Cicada\Tests;
 
 use Cicada\ExceptionHandler;
 
-use Mockery as m;
+use Symfony\Component\HttpFoundation\Request;
 
-class ExceptionHandlerTest extends \PHPUnit_Framework_TestCase
+class ExceptionHandlerTest extends \PHPUnit\Framework\TestCase
 {
     public function testAdd()
     {
@@ -30,28 +30,26 @@ class ExceptionHandlerTest extends \PHPUnit_Framework_TestCase
         $handler->add($callback);
 
         $callbacks = $handler->getCallbacks();
-        $this->assertInternalType('array', $callbacks);
+        $this->assertIsArray($callbacks);
         $this->assertCount(1, $callbacks);
         $this->assertSame($callback, reset($callbacks));
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Invalid exception callback: Has no arguments. Expected at least one.
-     */
     public function testAddTooFewArguemnts()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Invalid exception callback: Has no arguments. Expected at least one.');
+
         $handler = new ExceptionHandler();
         $callback = function() {};
         $handler->add($callback);
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Invalid exception callback: The first argument must have a class type hint.
-     */
     public function testAddNoTypeHint()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Invalid exception callback: The first argument must have a class type hint.');
+
         $handler = new ExceptionHandler();
         $callback = function($x) {};
         $handler->add($callback);
@@ -63,7 +61,7 @@ class ExceptionHandlerTest extends \PHPUnit_Framework_TestCase
         $handler->add(function(\InvalidArgumentException $ex) { return 1; });
         $handler->add(function(\Exception $ex) { return 2; });
 
-        $request = m::mock('Symfony\\Component\\HttpFoundation\\Request');
+        $request = new Request();
         $actual = $handler->handle(new \InvalidArgumentException(), $request);
         $this->assertSame(1, $actual);
 
@@ -76,7 +74,7 @@ class ExceptionHandlerTest extends \PHPUnit_Framework_TestCase
         $handler = new ExceptionHandler();
         $handler->add(function(\InvalidArgumentException $ex) { return 1; });
 
-        $request = m::mock('Symfony\\Component\\HttpFoundation\\Request');
+        $request = new Request();
         $actual = $handler->handle(new \BadMethodCallException(), $request);
         $this->assertNull($actual);
     }

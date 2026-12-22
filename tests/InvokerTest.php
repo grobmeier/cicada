@@ -31,7 +31,7 @@ class ApplicationSubClass extends Application
 
 }
 
-class InvokerTest extends \PHPUnit_Framework_TestCase
+class InvokerTest extends \PHPUnit\Framework\TestCase
 {
     private $namedParams = [
         'a' => 'a_val',
@@ -205,42 +205,38 @@ class InvokerTest extends \PHPUnit_Framework_TestCase
         $this->assertEquals($expected, $actual);
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Given argument is not callable.
-     */
     public function testNotCallable()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Given argument is not callable.');
+
         $invoker = new Invoker();
         $invoker->invoke(123);
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Class HopeThisDoesntExist does not exist.
-     */
     public function testClassDoesNotExist()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Class HopeThisDoesntExist does not exist.');
+
         $invoker = new Invoker();
         $invoker->invoke("HopeThisDoesntExist::method");
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Method Cicada\Tests\InvokerTest::foo does not exist
-     */
     public function testMethodDoesNotExist()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Method Cicada\Tests\InvokerTestAction::foo does not exist');
+
         $invoker = new Invoker();
-        $invoker->invoke("Cicada\\Tests\\InvokerTest::foo");
+        $invoker->invoke("Cicada\\Tests\\InvokerTestAction::foo");
     }
 
-    /**
-     * @expectedException InvalidArgumentException
-     * @expectedExceptionMessage $classParams entries must be objects.
-     */
     public function testNonObjectClassParam()
     {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('$classParams entries must be objects.');
+
         $function = function () {
         };
 
@@ -248,13 +244,11 @@ class InvokerTest extends \PHPUnit_Framework_TestCase
         $invoker->invoke($function, [], ['not_an_object']);
     }
 
-    /**
-     * @expectedException InvalidArgumentException
-     * @expectedExceptionMessage $classParams contains multiple objects of the
-     *     same class [Symfony\Component\HttpFoundation\Request].
-     */
     public function testMultipleClassParamOfSameClass()
     {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('$classParams contains multiple objects of the same class [Symfony\Component\HttpFoundation\Request].');
+
         $function = function () {
         };
 

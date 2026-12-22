@@ -14,7 +14,7 @@
  *  either express or implied. See the License for the specific
  *  language governing permissions and limitations under the License.
  */
-namespace Cicada\Tests;
+namespace Cicada\Tests\Routing;
 
 use Cicada\Routing\Route;
 use Cicada\Application;
@@ -22,7 +22,7 @@ use Cicada\Application;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class RouteTest extends \PHPUnit_Framework_TestCase
+class RouteTest extends \PHPUnit\Framework\TestCase
 {
     public $indicator;
 
@@ -229,12 +229,11 @@ class RouteTest extends \PHPUnit_Framework_TestCase
         $this->assertEquals("Foo", $response->getContent());
     }
 
-    /**
-     * @expectedException UnexpectedValueException
-     * @expectedExceptionMessage The Response content must be a string or object implementing __toString(), "array" given.
-     */
     public function testExceptionWhenRouteReturnsCrap()
     {
+        $this->expectException(\UnexpectedValueException::class);
+        $this->expectExceptionMessage('The Response content must be a string or object implementing __toString(), "array" given.');
+
         $route = new Route('/', function () {
             return []; // Invalid return value for a route
         });
@@ -310,12 +309,11 @@ class RouteTest extends \PHPUnit_Framework_TestCase
         $this->assertSame($result, $route);
     }
 
-    /**
-     * @expectedException InvalidArgumentException
-     * @expectedExceptionMessage Unknown HTTP method: XXX
-     */
     public function testInvalidMethod()
     {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Unknown HTTP method: XXX');
+
         $route = new Route();
         $route->method('XXX');
     }
@@ -368,24 +366,22 @@ class RouteTest extends \PHPUnit_Framework_TestCase
         $this->assertSame($expected, $actual);
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Missing parameter "bar"
-     */
     public function testGetRealPathMissingParam()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Missing parameter "bar"');
+
         $route = new Route("/hi/{foo}/ho/{bar}");
         $actual = $route->getRealPath([
             'foo' => '1',
         ]);
     }
 
-    /**
-     * @expectedException Exception
-     * @expectedExceptionMessage Route parameter "foo" must match pattern "\d+", given "foo".
-     */
     public function testGetRealPathFailedAssert()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Route parameter "foo" must match pattern "\d+", given "foo".');
+
         $route = new Route("/hi/{foo}");
         $route->assert('foo', '\\d+');
 

@@ -20,6 +20,8 @@ namespace Cicada;
 use Symfony\Component\HttpFoundation\Request;
 class ExceptionHandler
 {
+    use ParameterTypeTrait;
+
     private $callbacks = [];
 
     /**
@@ -54,7 +56,7 @@ class ExceptionHandler
         }
 
         // Read the type hinted class for the first parameter
-        $class = $params[0]->getClass();
+        $class = $this->parameterClass($params[0]);
 
         if ($class === null) {
             throw new \InvalidArgumentException(
@@ -62,7 +64,7 @@ class ExceptionHandler
             );
         }
 
-        $this->callbacks[$class->name] = $callback;
+        $this->callbacks[$class] = $callback;
     }
 
     /**

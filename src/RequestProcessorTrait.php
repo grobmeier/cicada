@@ -56,7 +56,15 @@ trait RequestProcessorTrait
         // If callback does not return a Response, try to create one. This
         // throws an exception if $response cannot be converted to a Response.
         if (!($response instanceof Response)) {
-            $response = new Response($response, Response::HTTP_OK, ['Content-Type' => 'text/html']);
+            // Keep the original callback contract before Symfony checks its string parameter.
+            if ($response !== null && !is_string($response) && !is_numeric($response) && !$response instanceof \Stringable) {
+                throw new \UnexpectedValueException(sprintf(
+                    'The Response content must be a string or object implementing __toString(), "%s" given.',
+                    gettype($response)
+                ));
+            }
+
+            $response = new Response((string) $response, Response::HTTP_OK, ['Content-Type' => 'text/html']);
         }
 
         // Callbacks to execute after the route

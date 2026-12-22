@@ -28,9 +28,20 @@ use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class ApplicationTest extends \PHPUnit_Framework_TestCase
+class ApplicationTest extends \PHPUnit\Framework\TestCase
 {
     public $indicator;
+
+    public function testNamedRouteArgumentWithoutRequestOrApplication()
+    {
+        $app = new Application();
+        $app->get('/hello/{name}', fn(string $name) => "Hello $name");
+
+        $response = $app->handle(Request::create('/hello/Ivan'), Application::MASTER_REQUEST);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('Hello Ivan', $response->getContent());
+    }
 
     public function testRouterAccess()
     {
@@ -147,7 +158,7 @@ class ApplicationTest extends \PHPUnit_Framework_TestCase
         };
     }
 
-    public function _testBeforeAfter()
+    public function testBeforeAfter()
     {
         $this->indicator = [];
 

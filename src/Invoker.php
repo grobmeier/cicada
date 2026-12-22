@@ -18,6 +18,8 @@ namespace Cicada;
 
 class Invoker
 {
+    use ParameterTypeTrait;
+
     /**
      * Invokes a method or anonymous function and returns the result.
      *
@@ -153,11 +155,11 @@ class Invoker
 
         foreach ($params as $param) {
             $name = $param->getName();
-            $class = $param->getClass();
+            $class = $this->parameterClass($param);
 
             // First try to match by class, then by name
-            if (isset($class) && isset($classParams[$class->name])) {
-                $invokeParams[] = $classParams[$class->name];
+            if (isset($class) && isset($classParams[$class])) {
+                $invokeParams[] = $classParams[$class];
             } elseif (isset($namedParams[$name])) {
                 $invokeParams[] = $namedParams[$name];
             } else {

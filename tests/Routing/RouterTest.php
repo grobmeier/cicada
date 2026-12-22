@@ -14,7 +14,7 @@
  *  either express or implied. See the License for the specific
  *  language governing permissions and limitations under the License.
  */
-namespace Cicada\Tests;
+namespace Cicada\Tests\Routing;
 
 use Cicada\Routing\Route;
 use Cicada\Routing\RouteCollection;
@@ -24,7 +24,7 @@ use Cicada\Application;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
-class RouterTest extends \PHPUnit_Framework_TestCase
+class RouterTest extends \PHPUnit\Framework\TestCase
 {
     public function testAddRoute()
     {
@@ -113,22 +113,20 @@ class RouterTest extends \PHPUnit_Framework_TestCase
         $this->assertSame($router->getRoute('r3'), $r3);
     }
 
-    /**
-     * @expectedException \Exception
-     * @expectedExceptionMessage Route "foo" not found.
-     */
     public function testNamedRouteNotFound()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Route "foo" not found.');
+
         $router = new Router();
         $router->getRoute("foo");
     }
 
-    /**
-     * @expectedException \Exception
-     * @expectedExceptionMessage Route name not provided.
-     */
     public function testNamedRouteError()
     {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage('Route name not provided.');
+
         $router = new Router();
         $router->getRoute(null);
     }
