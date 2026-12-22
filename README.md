@@ -68,7 +68,7 @@ All three Cicada rows use the same router. The default builds the route table in
 
 These are local measurements of [3a4ec8b](https://github.com/grobmeier/cicada/tree/3a4ec8bc014c93a21acdd635629e5a9a6778f130/native) with PHP 8.4.29, OPcache, nginx, four FPM workers per configuration and four concurrent clients. Peak memory measures PHP allocation per request. Your application and hardware will affect the results.
 
-[Explore all seven workloads, latency and methodology](https://grobmeier.solutions/cicada/benchmarks/) · [Download the measurements](https://grobmeier.solutions/downloads/cicada-benchmarks.csv?v=2)
+[Run the benchmark](benchmarks/http/) · [Explore all seven workloads, latency and methodology](https://grobmeier.solutions/cicada/benchmarks/) · [Download the measurements](https://grobmeier.solutions/downloads/cicada-benchmarks.csv?v=2)
 
 ## Run the repository examples
 

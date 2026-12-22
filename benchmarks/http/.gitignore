@@ -1,0 +1,4 @@
+/apps/*/vendor/
+/runs/
+/results.csv
+/workers.csv
