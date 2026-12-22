@@ -1,10 +1,10 @@
-# Cicada with Composer
+# Legacy Symfony application
 
-This example uses the Symfony-based application in [src](../../src). For the single-file API, see the [standalone guide](../../native/README.md).
+This example uses the Symfony-based application in [src](../../src). For the single-file API, see the [standalone guide](../../../native/README.md).
 
 ## Start the server
 
-Use PHP 8.4 and Composer 2. Run these commands from the repository root to use the dependencies in this checkout's lock file.
+Use PHP 8.4 and Composer 2. Run these commands from the `legacy` directory to use the dependencies in this checkout's lock file.
 
 ```sh
 composer install --prefer-dist --no-interaction --no-plugins --no-scripts

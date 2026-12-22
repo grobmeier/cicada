@@ -2,7 +2,7 @@
 
 [Method reference](https://grobmeier.solutions/cicada/reference/) · [Examples and guides](https://grobmeier.solutions/cicada/) · [HTTP benchmarks](https://grobmeier.solutions/cicada/benchmarks/)
 
-Copy `Cicada.php` next to your script. Use PHP 8.4. This directory runs independently of the Composer project in its parent directory.
+Copy `Cicada.php` next to your script. Use PHP 8.4 or 8.5. You can run all three examples without Composer.
 
 ```php
 <?php
@@ -52,7 +52,7 @@ The standalone API has its own HTTP types. It provides no Symfony interface, con
 
 ## Optional route compiler
 
-The [runnable example](examples/compiled.php) loads [routes.php](examples/routes.php) and uses a separate example cache. Run this command from the `native` directory.
+The [runnable example](examples/compiled.php) loads [routes.php](examples/routes.php) and uses a separate example cache. Run this command from this directory.
 
 ```sh
 php -n -S 127.0.0.1:8080 -t public examples/compiled.php
@@ -194,12 +194,12 @@ docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/app:ro" -w /ap
 
 ## Compare implementations
 
-Install the [Composer dependencies](../examples/composer/README.md) from the repository root. Return to the `native` directory before running these commands.
+Install the [legacy dependencies](../legacy/examples/composer/README.md) from the `legacy` directory. Return to the `native` directory before running these commands.
 
 ```sh
 php tests/bench.php
-php tests/bench.php ../vendor/autoload.php
-php tests/compare-http.php ../vendor/autoload.php
+php tests/bench.php ../legacy/vendor/autoload.php
+php tests/compare-http.php ../legacy/vendor/autoload.php
 ```
 
 The first two commands use prebuilt requests and loaded classes. Each checks the response before timing seven batches. Reuse measures repeated calls to the same application. Build+run includes registration and the first call. The 100-route case puts the matching route last and uses distinct first segments. The JSON benchmark uses valid input and omits the demo's validation.

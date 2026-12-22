@@ -1,0 +1,8 @@
+/.github export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore
+/benchmarks export-ignore
+/legacy export-ignore
+/tools export-ignore
+/native/tests export-ignore
+/native/.gitignore export-ignore

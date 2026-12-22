@@ -3,3 +3,7 @@
 /target/
 /tmp/
 php_errors.log
+/legacy/vendor/
+/legacy/target/
+/composer.lock
+/dist/
