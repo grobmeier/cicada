@@ -6,10 +6,16 @@ namespace Cicada;
 use InvalidArgumentException;
 use RuntimeException;
 
+/** Render trusted PHP views from a single directory. Views receive $data and the HTML escaping helper $e. */
 final readonly class PhpTemplates implements TemplateRenderer
 {
     private string $root;
 
+    /**
+     * Set the root directory for PHP views.
+     *
+     * @throws InvalidArgumentException If the path is empty or does not resolve to a directory.
+     */
     public function __construct(string $directory)
     {
         $root = realpath($directory);
@@ -19,6 +25,12 @@ final readonly class PhpTemplates implements TemplateRenderer
         $this->root = rtrim($root, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
     }
 
+    /**
+     * Render an HTML response. Use a name such as books/detail without the .php extension.
+     *
+     * @throws InvalidArgumentException For an invalid view name.
+     * @throws RuntimeException If the view is unavailable or output buffering fails.
+     */
     public function render(string $name, array $data = []): Response
     {
         if (!preg_match('~\A[A-Za-z0-9_-]+(?:/[A-Za-z0-9_-]+)*\z~', $name)) {

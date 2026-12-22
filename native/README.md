@@ -1,5 +1,7 @@
 # Standalone Cicada
 
+[Method reference](https://grobmeier.solutions/cicada/reference/) · [Examples and guides](https://grobmeier.solutions/cicada/) · [HTTP benchmarks](https://grobmeier.solutions/cicada/benchmarks/)
+
 Copy `Cicada.php` next to your script. Use PHP 8.4. This directory runs independently of the Composer project in its parent directory.
 
 ```php

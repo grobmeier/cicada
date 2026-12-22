@@ -9,11 +9,13 @@ use ReflectionFunction;
 use ReflectionNamedType;
 use Throwable;
 
+/** An HTTP request with the original target, raw body and Content-Type header. */
 final readonly class Request
 {
     public const MAX_BODY = 1_048_576;
     public const MAX_TARGET = 8192;
 
+    /** Create a request for handle(). Use an uppercase method and a target such as /books/7?lang=en. */
     public function __construct(
         public string $method,
         public string $target,
@@ -21,6 +23,11 @@ final readonly class Request
         public string $contentType = '',
     ) {}
 
+    /**
+     * Read the current HTTP request, including at most MAX_BODY + 1 bytes for size checks.
+     *
+     * @throws \RuntimeException If the input stream cannot be read.
+     */
     public static function fromGlobals(): self
     {
         $body = file_get_contents('php://input', false, null, 0, self::MAX_BODY + 1);
@@ -37,11 +44,14 @@ final readonly class Request
     }
 }
 
+/** Implement this interface to use another view engine with the same route callbacks. */
 interface TemplateRenderer
 {
+    /** Render the named view with the supplied data and return its HTTP response. */
     public function render(string $name, array $data = []): Response;
 }
 
+/** Media types supported by Response::send(). */
 enum ContentType: string
 {
     case Text = 'text/plain; charset=UTF-8';
@@ -49,8 +59,14 @@ enum ContentType: string
     case Html = 'text/html; charset=UTF-8';
 }
 
+/** An HTTP result. Inspect it in a test or let Application::run() send it. */
 final readonly class Response
 {
+    /**
+     * Create a response. Use $allow for the Allow header, for example "GET, HEAD".
+     *
+     * @throws InvalidArgumentException For a status outside 200–599 or invalid characters in $allow.
+     */
     public function __construct(
         public string $body,
         public int $status = 200,
@@ -62,16 +78,28 @@ final readonly class Response
         }
     }
 
+    /**
+     * Encode a value and return an application/json response.
+     *
+     * @throws \JsonException If the value cannot be encoded.
+     * @throws InvalidArgumentException For a status outside 200–599.
+     */
     public static function json(mixed $value, int $status = 200): self
     {
         return new self(json_encode($value, JSON_THROW_ON_ERROR), $status, ContentType::Json);
     }
 
+    /**
+     * Return HTML as supplied. Escape dynamic values before you include them in the body.
+     *
+     * @throws InvalidArgumentException For a status outside 200–599.
+     */
     public static function html(string $body, int $status = 200): self
     {
         return new self($body, $status, ContentType::Html);
     }
 
+    /** Send the status and headers. Omit the body for HEAD requests and statuses 204, 205 and 304. */
     public function send(bool $head): void
     {
         http_response_code($this->status);
@@ -145,6 +173,7 @@ final class Handler
     }
 }
 
+/** Register routes, then call run() for HTTP or handle() for a supplied Request. */
 final class Application
 {
     private const METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
@@ -166,6 +195,14 @@ final class Application
 
     private ?RouteCache $cache = null;
 
+    /**
+     * Enable the optional route cache once, before registering routes.
+     *
+     * @param string|null $path Local cache path. The default is .cicada/routes.json beside the compiler.
+     * @param bool $readOnly Prevent writes. Required for a trusted, prebuilt PHP file.
+     * @throws \LogicException If the cache is already enabled or routes exist.
+     * @throws InvalidArgumentException For an unsupported path or a writable PHP cache mode.
+     */
     public function compile(?string $path = null, bool $readOnly = false): void
     {
         if ($this->cache || $this->exact || $this->patterns) {
@@ -175,6 +212,7 @@ final class Application
         $this->cache = new RouteCache($path, $readOnly);
     }
 
+    /** @internal Clone the route cache with its application. */
     public function __clone()
     {
         if ($this->cache) {
@@ -221,16 +259,37 @@ final class Application
         $this->prepare();
     }
 
+    /**
+     * Register a GET route. HEAD uses the same callback unless you register HEAD separately.
+     *
+     * @param string $pattern Use a leading slash and whole segments such as /books/{id}.
+     * @param callable $callback Return a string or Response. Bind path values by name and Request or Application by type.
+     * @throws InvalidArgumentException For an invalid pattern or duplicate route.
+     */
     public function get(string $pattern, callable $callback): void
     {
         $this->register('GET', $pattern, $callback);
     }
 
+    /**
+     * Register a POST route. Use a typed Request argument to read the raw body.
+     *
+     * @param string $pattern Use a leading slash and whole segments such as /books/{id}.
+     * @param callable $callback Return a string or Response. Match path arguments to placeholder names.
+     * @throws InvalidArgumentException For an invalid pattern or duplicate route.
+     */
     public function post(string $pattern, callable $callback): void
     {
         $this->register('POST', $pattern, $callback);
     }
 
+    /**
+     * Register a route for GET, POST, PUT, PATCH, DELETE, HEAD or OPTIONS.
+     *
+     * @param string $pattern Use a leading slash and whole segments such as /books/{id}.
+     * @param callable $callback Return a string or Response. Match path arguments to placeholder names.
+     * @throws InvalidArgumentException For an unsupported method, invalid pattern or duplicate route.
+     */
     public function query(string $method, string $pattern, callable $callback): void
     {
         if (!in_array($method, self::METHODS, true)) {
@@ -351,6 +410,12 @@ final class Application
         return $node[self::END . $leaf] ?? ($leaf !== '' ? $node[self::END . self::PARAM] ?? null : null);
     }
 
+    /**
+     * Dispatch one request and return the response without sending it.
+     *
+     * A missing path returns 404. A method mismatch returns 405 with Allow.
+     * A callback that throws or returns an unsupported type produces a 500 response.
+     */
     public function handle(Request $request): Response
     {
         if (strlen($request->target) > Request::MAX_TARGET) {
@@ -421,6 +486,7 @@ final class Application
         return new Response('Internal Server Error', 500);
     }
 
+    /** Read the current HTTP request, dispatch it and send the response. Call once at the entry point. */
     public function run(): void
     {
         try {

@@ -2,7 +2,15 @@
 
 [![PHP 8.4](https://github.com/grobmeier/cicada/actions/workflows/php.yml/badge.svg?branch=main)](https://github.com/grobmeier/cicada/actions/workflows/php.yml) · [Apache 2.0](LICENSE)
 
-Cicada maps an HTTP method and a path to a PHP callback. The standalone application needs PHP 8.4 and [one file](native/Cicada.php). It has no third-party runtime dependencies.
+**A PHP microframework you can read in one sitting.**
+
+Copy [one file](native/Cicada.php) into a PHP 8.4 project and give your code a URL. The standalone router has no third-party runtime dependencies. Add native templates or a route cache only when you need them.
+
+[Get started](https://grobmeier.solutions/cicada/) · [Method reference](https://grobmeier.solutions/cicada/reference/) · [Benchmarks](https://grobmeier.solutions/cicada/benchmarks/) · [Bookshop demo](https://grobmeier.solutions/cicada/bookshop/)
+
+## Your first route
+
+Save [Cicada.php](native/Cicada.php) beside a new `public` directory. Put this code in `public/index.php`.
 
 ```php
 <?php
@@ -15,9 +23,54 @@ $app->get('/hello/{name}', fn(string $name) => "Hello $name");
 $app->run();
 ```
 
-Save this as `public/index.php` in a new directory. Put `Cicada.php` next to the `public` directory. Only `public` needs to be web-accessible.
+From the directory that contains `Cicada.php`, start the local development server.
 
-## Run the examples
+```sh
+php -S 127.0.0.1:8080 -t public public/index.php
+```
+
+Open [the greeting](http://127.0.0.1:8080/hello/Ivan). Cicada passes `Ivan` to the callback and sends `Hello Ivan` as plain text. Press Ctrl+C to stop the server.
+
+## What can I build?
+
+- **A digital bookshop.** [Field Editions](https://grobmeier.solutions/cicada/bookshop/) uses five routes, PHP templates and single-use downloads. Run it locally without a database or payment account. [Download the demo ZIP](https://grobmeier.solutions/downloads/cicada-book-shop-fc86b7f.zip) or [read its source](https://github.com/grobmeier/cicada-book-shop).
+- **A catalogue API.** [Look up a product](https://grobmeier.solutions/cicada/api/) by ID, return JSON and test the same routes without a server.
+- **A webhook receiver.** [Read a JSON request](https://grobmeier.solutions/cicada/json/) and return separate errors for malformed JSON, the wrong media type and missing fields.
+
+## Which method do I need?
+
+| Task | Standalone API |
+| --- | --- |
+| [Register routes](https://grobmeier.solutions/cicada/routing/) | `$app->get()`, `$app->post()`, or `$app->query()` for an explicit HTTP method |
+| [Test a request](https://grobmeier.solutions/cicada/reference/#application) | `$app->handle($request)` returns a `Response` |
+| Serve the current HTTP request | `$app->run()` reads the request and sends the response |
+| [Return a result](https://grobmeier.solutions/cicada/reference/#response) | A string for text, `Response::json()` for JSON, or `Response::html()` for HTML |
+| [Render a PHP view](https://grobmeier.solutions/cicada/templates/) | `$views->render('books/detail', $data)` |
+| [Enable the optional route cache](https://grobmeier.solutions/cicada/route-cache/) | Call `$app->compile()` once before registering routes |
+
+See the [method reference](https://grobmeier.solutions/cicada/reference/) for signatures, defaults, properties and examples.
+
+## How close is Cicada to plain PHP?
+
+On a small JSON webhook, Cicada handled **15,098 requests per second**, about 96% of the handwritten PHP result. With 1,000 routes under one prefix, a prebuilt route cache raised Cicada’s throughput from 5,883 to 8,054 requests per second.
+
+| Configuration | JSON webhook, requests/s | 1,000 routes, requests/s | 1,000 routes, peak PHP memory |
+| --- | ---: | ---: | ---: |
+| Plain PHP | 15,744 | 11,149 | 1,152.5 KiB |
+| **Cicada (no cache)** | **15,098** | **5,883** | **1,332.8 KiB** |
+| Cicada (automatic cache) | 14,310 | 6,484 | 1,286.9 KiB |
+| Cicada (prebuilt cache) | 14,488 | 8,054 | 1,123.8 KiB |
+| Flight 3.19.5 | 12,533 | 2,610 | 1,818.7 KiB |
+| Slim 4.16.3 | 11,107 | 1,939 | 2,688.5 KiB |
+| Slim 4.16.3 (route cache) | 11,343 | 4,528 | 1,674.0 KiB |
+
+All three Cicada rows use the same router. The default builds the route table in memory. Automatic mode saves it on the first request. In prebuilt mode, the CLI prepares it before deployment. Both cache modes were slower on the webhook.
+
+These are local measurements of [3a4ec8b](https://github.com/grobmeier/cicada/tree/3a4ec8bc014c93a21acdd635629e5a9a6778f130/native) with PHP 8.4.29, OPcache, nginx, four FPM workers per configuration and four concurrent clients. Peak memory measures PHP allocation per request. Your application and hardware will affect the results.
+
+[Explore all seven workloads, latency and methodology](https://grobmeier.solutions/cicada/benchmarks/) · [Download the measurements](https://grobmeier.solutions/downloads/cicada-benchmarks.csv?v=2)
+
+## Run the repository examples
 
 [Download the source](https://github.com/grobmeier/cicada/archive/refs/heads/main.zip) and extract it. Run the following commands from the repository root. Start one server at a time. Use a second terminal for the requests.
 
