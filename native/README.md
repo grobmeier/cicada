@@ -50,9 +50,24 @@ The standalone API has its own HTTP types. It provides no Symfony interface, con
 
 ## Optional route compiler
 
+The [runnable example](examples/compiled.php) loads [routes.php](examples/routes.php) and uses a separate example cache. Run this command from the `native` directory.
+
+```sh
+php -n -S 127.0.0.1:8080 -t public examples/compiled.php
+```
+
+Request `/hello/Ivan` twice. Stop the server. The following commands inspect and remove the example cache.
+
+```sh
+php cicada status --cache .cicada/example.json
+php cicada clean --cache .cicada/example.json
+```
+
+### Add the compiler to an application
+
 The default application needs only `Cicada.php`. To enable the compiler, copy `CicadaCompiler.php` beside it. Keep both files and the cache outside the public directory.
 
-Call `compile()` once before registration. The first dispatch creates the index. Subsequent requests reuse the index if the ordered methods and paths match.
+Save the entry point as `public/index.php`. Call `compile()` once before registration. The first dispatch creates the index. Subsequent requests reuse the index if the ordered methods and paths match.
 
 ```php
 <?php
@@ -162,7 +177,7 @@ curl -i http://127.0.0.1:8080/hello/Ivan
 
 ## Verify
 
-Stop the demo before running the tests. The script copies only `Cicada.php` and `public/index.php` to a temporary directory. It tests the core there on port 8080. It then tests the renderer and starts the HTML example on the same port.
+Stop the demo before running the tests. The script tests the core in a temporary directory on port 8080. It then checks the HTML example, the compiled example and the CLI.
 
 ```sh
 sh tests/run.sh
@@ -177,12 +192,12 @@ docker run --rm --network none --read-only --tmpfs /tmp -v "$PWD:/app:ro" -w /ap
 
 ## Compare implementations
 
-Use the autoloader from a separate PHP 8.4 compatibility checkout with its locked dependencies installed.
+Install the [Composer dependencies](../examples/composer/README.md) from the repository root. Return to the `native` directory before running these commands.
 
 ```sh
 php tests/bench.php
-php tests/bench.php ../../cicada/vendor/autoload.php
-php tests/compare-http.php ../../cicada/vendor/autoload.php
+php tests/bench.php ../vendor/autoload.php
+php tests/compare-http.php ../vendor/autoload.php
 ```
 
 The first two commands use prebuilt requests and loaded classes. Each checks the response before timing seven batches. Reuse measures repeated calls to the same application. Build+run includes registration and the first call. The 100-route case puts the matching route last and uses distinct first segments. The JSON benchmark uses valid input and omits the demo's validation.

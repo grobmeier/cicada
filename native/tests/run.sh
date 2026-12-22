@@ -19,6 +19,9 @@ cleanup() {
     rm -f "$demo/public/index.php" "$demo/Cicada.php" "$demo/views/nested.php" \
         "$demo/views/static.php" "$demo/views/broken.php" "$demo/views/link.php"
     if [ -d "$demo/views" ]; then rmdir "$demo/views"; fi
+    rm -f "$demo/CicadaCompiler.php" "$demo/examples/compiled.php" "$demo/examples/routes.php" "$demo/.cicada/example.json"
+    if [ -d "$demo/examples" ]; then rmdir "$demo/examples"; fi
+    if [ -d "$demo/.cicada" ]; then rmdir "$demo/.cicada"; fi
     rmdir "$demo/public" "$demo"
 }
 trap cleanup EXIT
@@ -43,5 +46,14 @@ stop_server
 php -n tests/templates.php "$demo"
 serve . examples/templates.php
 php -n tests/http.php templates
+stop_server
+
+mkdir "$demo/examples"
+cp CicadaCompiler.php "$demo/"
+cp examples/compiled.php examples/routes.php "$demo/examples/"
+serve "$demo" examples/compiled.php
+php -n tests/http.php compiled
+stop_server
+php -n cicada status --cache "$demo/.cicada/example.json"
 
 sh tests/compiler.sh

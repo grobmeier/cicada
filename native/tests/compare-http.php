@@ -51,7 +51,7 @@ if ($argc !== 2) {
     exit("Pass the PHP 8.4 compatibility checkout's vendor/autoload.php path.\n");
 }
 startServer(8081, dirname(__DIR__) . '/Cicada.php');
-startServer(8082, $argv[1]);
+startServer(8082, realpath($argv[1]) ?: $argv[1]);
 $ports = ['Native' => 8081, 'Compatibility' => 8082];
 foreach ($ports as $port) {
     batch($port, 100);

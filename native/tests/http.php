@@ -17,6 +17,14 @@ function request(string $method, string $path, int $status, string $expected, st
     return $headers;
 }
 
+if (($argv[1] ?? '') === 'compiled') {
+    request('GET', '/hello/Ivan', 200, 'Hello Ivan');
+    request('GET', '/hello/Ada', 200, 'Hello Ada');
+    request('POST', '/hello/Ivan', 405, 'Method Not Allowed');
+    echo "3 compiled loopback requests passed\n";
+    exit;
+}
+
 if (($argv[1] ?? '') === 'templates') {
     foreach (['Ivan' => 'Ivan', '%3CIvan%3E' => '&lt;Ivan&gt;'] as $name => $escaped) {
         $body = <<<HTML
