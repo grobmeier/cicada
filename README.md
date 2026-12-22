@@ -56,13 +56,13 @@ On a small JSON webhook, Cicada handled **15,098 requests per second**, about 96
 
 | Configuration | JSON webhook, requests/s | 1,000 routes, requests/s | 1,000 routes, peak PHP memory |
 | --- | ---: | ---: | ---: |
-| Plain PHP | 15,744 | 11,149 | 1,153 KiB |
-| **Cicada (no cache)** | **15,098** | **5,883** | **1,333 KiB** |
-| Cicada (automatic cache) | 14,310 | 6,484 | 1,287 KiB |
-| Cicada (prebuilt cache) | 14,488 | 8,054 | 1,124 KiB |
-| Flight 3.19.5 | 12,533 | 2,610 | 1,819 KiB |
-| Slim 4.16.3 | 11,107 | 1,939 | 2,689 KiB |
-| Slim 4.16.3 (route cache) | 11,343 | 4,528 | 1,674 KiB |
+| Plain PHP | 15,744 | 11,149 | 1,152.5 KiB |
+| **Cicada (no cache)** | **15,098** | **5,883** | **1,332.8 KiB** |
+| Cicada (automatic cache) | 14,310 | 6,484 | 1,286.9 KiB |
+| Cicada (prebuilt cache) | 14,488 | 8,054 | 1,123.8 KiB |
+| Flight 3.19.5 | 12,533 | 2,610 | 1,818.7 KiB |
+| Slim 4.16.3 | 11,107 | 1,939 | 2,688.5 KiB |
+| Slim 4.16.3 (route cache) | 11,343 | 4,528 | 1,674.0 KiB |
 
 All three Cicada rows use the same router. The default builds the route table in memory. Automatic mode saves it on the first request. In prebuilt mode, the CLI prepares it before deployment. Both cache modes were slower on the webhook.
 
