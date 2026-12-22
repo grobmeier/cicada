@@ -1,12 +1,35 @@
-# Cicada
+# <img src="https://grobmeier.solutions/img/products/cicada-logo-blue.png" alt="Cicada" width="360">
 
-[![PHP 8.4](https://github.com/grobmeier/cicada/actions/workflows/php.yml/badge.svg?branch=main)](https://github.com/grobmeier/cicada/actions/workflows/php.yml) · [Apache 2.0](LICENSE)
+[![PHP 8.4 and 8.5](https://github.com/grobmeier/cicada/actions/workflows/php.yml/badge.svg?branch=main)](https://github.com/grobmeier/cicada/actions/workflows/php.yml) · [Apache 2.0](LICENSE)
 
 **A PHP microframework you can read in one sitting.**
 
 Copy [one file](native/Cicada.php) into a PHP 8.4 project and give your code a URL. The standalone router has no third-party runtime dependencies. Add native templates or a route cache only when you need them.
 
 [Get started](https://grobmeier.solutions/cicada/) · [Method reference](https://grobmeier.solutions/cicada/reference/) · [Benchmarks](https://grobmeier.solutions/cicada/benchmarks/) · [Bookshop demo](https://grobmeier.solutions/cicada/bookshop/)
+
+## Install Cicada 1.0
+
+[Download the standalone ZIP](https://github.com/grobmeier/cicada/releases/download/1.0.0/cicada-1.0.0.zip) and [SHA256SUMS](https://github.com/grobmeier/cicada/releases/download/1.0.0/SHA256SUMS) into the same directory. Check the file before extracting it.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+unzip cicada-1.0.0.zip
+cd cicada-1.0.0
+php -n -S 127.0.0.1:8080 -t public public/index.php
+```
+
+Open [the example](http://127.0.0.1:8080/hello/Ivan). Use the PHP development server only on loopback.
+
+For a Composer project, the package name is `grobmeier/cicada`. To install the release directly from GitHub in a new project, run these commands.
+
+```sh
+composer init --name=example/hello --no-interaction
+composer config repositories.cicada vcs https://github.com/grobmeier/cicada
+composer require grobmeier/cicada:1.0.0
+```
+
+In the example below, load `vendor/autoload.php` in place of `Cicada.php`. The CLI is `vendor/bin/cicada`. Supply an explicit cache path outside `vendor/` and the public directory.
 
 ## Your first route
 
@@ -68,7 +91,7 @@ All three Cicada rows use the same router. The default builds the route table in
 
 These are local measurements of [3a4ec8b](https://github.com/grobmeier/cicada/tree/3a4ec8bc014c93a21acdd635629e5a9a6778f130/native) with PHP 8.4.29, OPcache, nginx, four FPM workers per configuration and four concurrent clients. Peak memory measures PHP allocation per request. Your application and hardware will affect the results.
 
-[Run the benchmark](benchmarks/http/) · [Explore all seven workloads, latency and methodology](https://grobmeier.solutions/cicada/benchmarks/) · [Download the measurements](https://grobmeier.solutions/downloads/cicada-benchmarks.csv?v=2)
+[Run the benchmark](https://github.com/grobmeier/cicada/tree/main/benchmarks/http) · [Explore all seven workloads, latency and methodology](https://grobmeier.solutions/cicada/benchmarks/) · [Download the measurements](https://grobmeier.solutions/downloads/cicada-benchmarks.csv?v=2)
 
 ## Run the repository examples
 
@@ -113,24 +136,25 @@ php native/cicada clean --cache native/.cicada/example.json
 
 See the [standalone guide](native/README.md) for callback binding, request limits, templates, the CLI and read-only production indexes.
 
-## Choose an implementation
+## Upgrading from 0.x
 
-Copy `native/Cicada.php` for the standalone API. Add `CicadaTemplate.php` or `CicadaCompiler.php` only if you use that module.
+Version 1.0 changes the API. Move routes to the new request and response types and replace Symfony middleware before switching. Test status codes, callback arguments and error handling.
 
-The [Composer application](examples/composer/README.md) in `src/` uses Symfony HTTP types. The two implementations define the same class names. Load only one per process.
+The [archived application](https://github.com/grobmeier/cicada/tree/main/legacy/examples/composer) in `legacy/src/` uses Symfony HTTP types. The two implementations define the same class names. Load only one per process.
 
 ## Verify the checkout
 
-Stop the example servers. The standalone checks use port 8080 on loopback.
+Use a Git clone for tests and benchmarks. Stop the example servers. The standalone checks use port 8080 on loopback.
 
 ```sh
 sh native/tests/run.sh
 php -n native/tests/endurance.php
 ```
 
-For the Composer tests, use PHP 8.4 and Composer 2.
+For the archived Symfony tests, use PHP 8.4 and Composer 2.
 
 ```sh
+cd legacy
 composer validate --strict
 composer install --prefer-dist --no-interaction --no-plugins --no-scripts
 composer check-platform-reqs
@@ -138,3 +162,9 @@ vendor/bin/phpunit
 ```
 
 [GitHub Actions](.github/workflows/php.yml) runs both suites separately. The standalone job checks memory growth and records [route timing and storage measurements](native/README.md#measure-the-standalone-core).
+
+## Support and security
+
+[Supported versions](SUPPORT.md) · [Report a vulnerability privately](SECURITY.md) · [Threat model](THREAT_MODEL.md) · [Contributing](CONTRIBUTING.md) · [Changes](CHANGELOG.md)
+
+Cicada was created by Christian Grobmeier and Ivan Habunek. The Cicada logo is by Cristi Stoica (2014).

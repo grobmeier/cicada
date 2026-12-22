@@ -1,0 +1,44 @@
+{
+    "name": "cicada/cicada",
+    "type": "library",
+    "description": "Tiny PHP framework for quickly creating webapps, inspired by Rubys Sinatra",
+    "keywords": ["framework"],
+    "homepage": "https://github.com/grobmeier/cicada",
+    "license": "Apache-2.0",
+    "authors": [
+        {
+            "name": "Christian Grobmeier",
+            "email": "grobmeier@gmail.com",
+            "homepage": "http://www.grobmeier.de",
+            "role": "Developer"
+        },{
+            "name": "Ivan Habunek",
+            "email": "ivan.habunek@gmail.com",
+            "role": "Developer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/grobmeier/cicada/issues",
+        "source": "https://github.com/grobmeier/cicada"
+    },
+    "require": {
+        "php": "^8.4",
+        "evenement/evenement": "^3.0",
+        "pimple/pimple": "^3.5",
+        "symfony/http-foundation": "^7.4",
+        "symfony/http-kernel": "^7.4"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Cicada\\": "src"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Cicada\\Tests\\": "tests"
+        }
+    }
+}

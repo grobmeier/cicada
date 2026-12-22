@@ -1,6 +1,15 @@
 Cicada changelog
 ================
 
+1.0.0 (2026-12-22)
+------------------
+
+* The standalone router requires PHP 8.4 or later in the PHP 8 series and no external packages.
+* The optional PHP renderer implements TemplateRenderer. The optional CLI builds route indexes.
+* Composer installs the standalone API as grobmeier/cicada. The ZIP runs without Composer.
+* This is a breaking change from 0.x. Replace Symfony HTTP types and middleware before upgrading.
+  The old implementation and its PHPUnit suite are in the legacy directory of the Git checkout.
+
 0.5.0 (2016-02-03)
 ------------------
 

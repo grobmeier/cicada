@@ -1,4 +1,4 @@
-name: PHP 8.4
+name: PHP
 
 on: [push, pull_request, workflow_dispatch]
 
@@ -7,7 +7,10 @@ permissions:
 
 jobs:
   native:
-    name: Standalone core and optional modules
+    name: Standalone and package tests on PHP ${{ matrix.php }}
+    strategy:
+      matrix:
+        php: ['8.4', '8.5']
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     defaults:
@@ -19,25 +22,33 @@ jobs:
           persist-credentials: false
       - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
-          php-version: '8.4'
+          php-version: ${{ matrix.php }}
           coverage: none
-          tools: none
+          tools: composer:v2
       - name: Check the runtime and syntax
         run: |
-          php -n -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 ? 0 : 1);'
+          php -n -r 'exit((PHP_MAJOR_VERSION . "." . PHP_MINOR_VERSION) === "${{ matrix.php }}" ? 0 : 1);'
           php -n -l cicada
           find . -name '*.php' -print0 | xargs -0 -n1 php -n -l
       - name: Test routing, HTTP, templates and the compiler
         run: sh tests/run.sh
       - name: Check one million requests for errors and memory growth
         run: php -n tests/endurance.php
+      - name: Check the ZIP and install the package in an empty project
+        working-directory: .
+        run: |
+          composer validate --strict
+          sh tools/test-package.sh
       - name: Record route storage and timings
         run: |
           php -n tests/storage.php
           php -n tests/performance.php
 
   composer:
-    name: Composer application and PHPUnit
+    name: Legacy Symfony application and PHPUnit
+    defaults:
+      run:
+        working-directory: legacy
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
