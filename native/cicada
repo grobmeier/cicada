@@ -1,0 +1,59 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use Cicada\Application;
+use Cicada\RouteCache;
+
+require_once __DIR__ . '/Cicada.php';
+require_once __DIR__ . '/CicadaCompiler.php';
+
+$command = $argv[1] ?? 'help';
+$usage = "Usage: cicada compile [--source routes.php] [--cache PATH]\n"
+    . "       cicada clean|status [--cache PATH]\n";
+if (in_array($command, ['help', '--help', '-h'], true)) {
+    echo $usage;
+    exit;
+}
+try {
+    if (!in_array($command, ['compile', 'status', 'clean'], true)) {
+        throw new InvalidArgumentException($usage);
+    }
+    $options = [];
+    for ($i = 2; $i < $argc; $i += 2) {
+        $key = $argv[$i];
+        if (($key !== '--cache' && ($command !== 'compile' || $key !== '--source'))
+            || isset($options[$key]) || !isset($argv[$i + 1]) || str_starts_with($argv[$i + 1], '--')) {
+            throw new InvalidArgumentException($usage);
+        }
+        $options[$key] = $argv[$i + 1];
+    }
+    $path = $options['--cache'] ?? RouteCache::DEFAULT_PATH;
+    $source = $options['--source'] ?? 'routes.php';
+    if (str_contains($path, '://') || !preg_match('/\.(json|php)$/D', $path)) {
+        throw new InvalidArgumentException('Use a local .json or .php cache file.');
+    }
+    $status = RouteCache::status($path);
+    if ($command === 'status') {
+        echo "$path $status\n";
+        exit($status === 'valid' ? 0 : 1);
+    }
+    if ($status === 'foreign') {
+        throw new RuntimeException('Refusing to change an unrelated file or link.');
+    }
+    if ($command === 'clean') {
+        if ($status !== 'missing' && !unlink($path)) {
+            throw new RuntimeException('Cannot remove the cache.');
+        }
+        echo "Cache absent: $path\n";
+        exit;
+    }
+    if (str_contains($source, '://') || !is_file($source) || !is_readable($source) || !realpath($source) || realpath($source) === realpath($path)) {
+        throw new RuntimeException('Use a readable local route file separate from the cache.');
+    }
+    (new Application())->buildRoutes(realpath($source), $path);
+    echo "Compiled: $path\n";
+} catch (Throwable $e) {
+    fwrite(STDERR, $e->getMessage() . "\n");
+    exit(1);
+}
