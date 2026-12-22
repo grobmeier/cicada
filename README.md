@@ -3,7 +3,25 @@ Cicada
 
 A micro framework for creating traditional or REST-like web applications.
 
-[![Latest Stable Version](https://poser.pugx.org/cicada/cicada/v/stable.png)](https://packagist.org/packages/cicada/cicada) [![Total Downloads](https://poser.pugx.org/cicada/cicada/downloads.png)](https://packagist.org/packages/cicada/cicada) [![Build Status](https://travis-ci.org/cicada/cicada.png)](https://travis-ci.org/cicada/cicada) [![Coverage Status](https://coveralls.io/repos/cicada/cicada/badge.png)](https://coveralls.io/r/cicada/cicada) [![License](https://poser.pugx.org/cicada/cicada/license.png)](https://packagist.org/packages/cicada/cicada)
+[![Latest Stable Version](https://poser.pugx.org/cicada/cicada/v/stable.png)](https://packagist.org/packages/cicada/cicada) [![Total Downloads](https://poser.pugx.org/cicada/cicada/downloads.png)](https://packagist.org/packages/cicada/cicada) [![PHP 8.4](https://github.com/grobmeier/cicada/actions/workflows/php.yml/badge.svg)](https://github.com/grobmeier/cicada/actions/workflows/php.yml) [![License](https://poser.pugx.org/cicada/cicada/license.png)](https://packagist.org/packages/cicada/cicada)
+
+The [standalone PHP 8.4 application](native/README.md) runs with one PHP file and no Composer dependencies. It includes optional templates and a route compiler. The Composer application below uses Symfony HTTP types. Load only one implementation per process.
+
+Run the tests
+-------------
+
+Use PHP 8.4 and Composer 2. Run these commands from the repository root.
+
+```sh
+sh native/tests/run.sh
+php -n native/tests/endurance.php
+composer validate --strict
+composer install --prefer-dist --no-interaction --no-plugins --no-scripts
+composer check-platform-reqs
+vendor/bin/phpunit
+```
+
+GitHub Actions runs the standalone tests and the Composer suite in separate jobs. The standalone job checks memory growth and records [route timing and storage measurements](native/README.md#measure-the-standalone-core). Timing differences do not fail a build.
 
 Installation
 ------------

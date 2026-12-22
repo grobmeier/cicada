@@ -1,0 +1,61 @@
+name: PHP 8.4
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: Standalone core and optional modules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: native
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: none
+      - name: Check the runtime and syntax
+        run: |
+          php -n -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 ? 0 : 1);'
+          php -n -l cicada
+          find . -name '*.php' -print0 | xargs -0 -n1 php -n -l
+      - name: Test routing, HTTP, templates and the compiler
+        run: sh tests/run.sh
+      - name: Check one million requests for errors and memory growth
+        run: php -n tests/endurance.php
+      - name: Record route storage and timings
+        run: |
+          php -n tests/storage.php
+          php -n tests/performance.php
+
+  composer:
+    name: Composer application and PHPUnit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+      - name: Install locked dependencies
+        run: |
+          php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 4 ? 0 : 1);'
+          test -f composer.lock
+          composer validate --strict
+          composer install --prefer-dist --no-interaction --no-progress --no-plugins --no-scripts
+          composer check-platform-reqs
+          git diff --exit-code -- composer.json composer.lock
+      - name: Test the Composer application
+        run: vendor/bin/phpunit --fail-on-warning --fail-on-deprecation --fail-on-phpunit-deprecation --fail-on-empty-test-suite
