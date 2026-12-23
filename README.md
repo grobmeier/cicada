@@ -60,6 +60,8 @@ Open [the greeting](http://127.0.0.1:8080/hello/Ivan). Cicada passes `Ivan` to t
 - **A catalogue API.** [Look up a product](https://grobmeier.solutions/cicada/api/) by ID, return JSON and test the same routes without a server.
 - **A webhook receiver.** [Read a JSON request](https://grobmeier.solutions/cicada/json/) and return separate errors for malformed JSON, the wrong media type and missing fields.
 
+Want to try SQL with the same books? The [optional Cicada DB example](https://grobmeier.solutions/cicada/db/#bookshop-catalogue) lists titles and finds a book by its slug using SQLite. The example runs separately. The shop still needs only PHP.
+
 ## Which method do I need?
 
 | Task | Standalone API |
