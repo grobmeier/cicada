@@ -21,12 +21,10 @@ php -n -S 127.0.0.1:8080 -t public public/index.php
 
 Open [the example](http://127.0.0.1:8080/hello/Ivan). Use the PHP development server only on loopback.
 
-For a Composer project, the package name is `grobmeier/cicada`. To install the release directly from GitHub in a new project, run these commands.
+To install Cicada from [Packagist](https://packagist.org/packages/grobmeier/cicada), run this command in your project directory.
 
 ```sh
-composer init --name=example/hello --no-interaction
-composer config repositories.cicada vcs https://github.com/grobmeier/cicada
-composer require grobmeier/cicada:1.0.0
+composer require grobmeier/cicada
 ```
 
 In the example below, load `vendor/autoload.php` in place of `Cicada.php`. The CLI is `vendor/bin/cicada`. Supply an explicit cache path outside `vendor/` and the public directory.
