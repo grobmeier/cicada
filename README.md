@@ -6,7 +6,7 @@
 
 Copy [one file](native/Cicada.php) into a PHP 8.4 project and give your code a URL. The standalone router has no third-party runtime dependencies. Add native templates or a route cache only when you need them.
 
-[Get started](https://grobmeier.solutions/cicada/) · [Method reference](https://grobmeier.solutions/cicada/reference/) · [Benchmarks](https://grobmeier.solutions/cicada/benchmarks/) · [Bookshop demo](https://grobmeier.solutions/cicada/bookshop/)
+[Get started](https://grobmeier.solutions/cicada/) · [Method reference](https://grobmeier.solutions/cicada/reference/) · [Benchmarks](https://grobmeier.solutions/cicada/benchmarks/) · [Bookshop demo](https://grobmeier.solutions/cicada/bookshop/) · [Bühne Null](https://buehne-null.grobmeier.solutions/)
 
 ## Install Cicada 1.0
 
@@ -55,6 +55,7 @@ Open [the greeting](http://127.0.0.1:8080/hello/Ivan). Cicada passes `Ivan` to t
 ## What can I build?
 
 - **A digital bookshop.** [Field Editions](https://grobmeier.solutions/cicada/bookshop/) uses five routes, PHP templates and single-use downloads. Run it locally without a database or payment account. [Download the demo ZIP](https://grobmeier.solutions/downloads/cicada-book-shop-fc86b7f.zip) or [read its source](https://github.com/grobmeier/cicada-book-shop).
+- **A music directory.** [Bühne Null](https://buehne-null.grobmeier.solutions/) lists groups and concerts. [Run the editor locally](https://github.com/grobmeier/cicada-music-directory#run-the-example) to try assignments, photo uploads and calendar updates with Cicada DB and SQLite.
 - **A catalogue API.** [Look up a product](https://grobmeier.solutions/cicada/api/) by ID, return JSON and test the same routes without a server.
 - **A webhook receiver.** [Read a JSON request](https://grobmeier.solutions/cicada/json/) and return separate errors for malformed JSON, the wrong media type and missing fields.
 
